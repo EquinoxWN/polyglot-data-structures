@@ -56,3 +56,14 @@ def test_heap_push_of_an_incomparable_value_leaves_the_heap_unchanged():
     with pytest.raises(TypeError):
         heap.push("x")
     assert [heap.pop() for _ in range(len(heap))] == [1, 3, 5, 8]
+
+
+def test_hash_map_finds_a_key_that_is_not_equal_to_itself():
+    """Like dict, a key matches itself by identity first, so a NaN key can be read back."""
+    nan = math.nan
+    m = HashMap()
+    m.put(nan, "first")
+    assert m.put(nan, "second") == "first"
+    assert (len(m), m.get(nan), nan in m) == (1, "second", True)
+    assert m.remove(nan) == "second"
+    assert len(m) == 0

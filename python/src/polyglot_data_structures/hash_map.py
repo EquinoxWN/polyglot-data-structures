@@ -42,7 +42,7 @@ class HashMap:
             k = self._keys[i]
             if k is _EMPTY:
                 return -1
-            if k is not _DELETED and k == key:
+            if k is key or (k is not _DELETED and k == key):  # identity first, as dict does
                 return i
             i = (i + 1) & mask
 
