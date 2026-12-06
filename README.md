@@ -35,7 +35,7 @@ flowchart LR
 
 ## How it works
 
-_Steps 1 and 2 are built and tested (M1); the rest is on the [roadmap](#roadmap)._
+_Steps 1 and 2 are built and tested (M1); step 3 has seeded random-sequence tests in Python and JavaScript (Java and a red-black tree are still open); the rest is on the [roadmap](#roadmap)._
 
 1. Each structure has one language-neutral spec: a JSON file of operation sequences and expected results, run by a small runner in each language.
 2. All three implementations must pass the same vectors, so a bug in one language is caught by the spec, not by luck.
@@ -55,7 +55,7 @@ _Steps 1 and 2 are built and tested (M1); the rest is on the [roadmap](#roadmap)
 | Area | In M1 | Planned |
 |---|---|---|
 | Code | Java 21, Python 3.11+, JavaScript on Node.js 24 | More structures (balanced trees, B-tree) |
-| Tests | Shared JSON test vectors; JUnit, pytest, node:test | Property tests: jqwik, Hypothesis, fast-check |
+| Tests | Shared JSON test vectors; JUnit, pytest, node:test; seeded random-sequence tests (Python, JavaScript) | Java random-sequence tests |
 | Bench | - | JMH, pyperf, mitata |
 
 Languages: **Java 21 · Python 3.11+ · JavaScript (Node 24)**, one folder each, driven by one shared spec.
@@ -87,17 +87,18 @@ cd js && node --test
 
 ## Tests and results
 
-Latest local run (full detail in [docs/results/m1.md](docs/results/m1.md)):
+Latest local run, 2026-12-06 (full detail in [docs/results/m1.md](docs/results/m1.md)):
 
 | Check | Result |
 |---|---|
 | Shared vectors | 21 cases, 4,964 operations (min-heap, hash map, LRU cache) |
 | Java (JUnit) | 25 passed, 0 failed |
-| Python (pytest) | 35 passed, 0 failed |
-| JavaScript (node:test) | 29 passed, 0 failed |
+| Python (pytest) | 636 passed, 0 failed (36 + 600 random-sequence cases) |
+| JavaScript (node:test) | 32 passed, 0 failed (3 random-sequence tests of 200 seeds each) |
 | Vectors match the reference generator | yes (`--check`) |
+| Random sequences | 200 seeds x 300 operations per structure, in Python and JavaScript |
 
-All three languages return identical results for every operation. CI re-runs this on every push. Beyond the vectors, each language tests what the vectors cannot express: the hash map's growth rule (through a read-only `capacity`), and rejected input (null or non-string keys, NaN heap values, LRU capacities that are not positive integers). The structures are not thread-safe: callers that share one across threads synchronise it, as with `java.util.HashMap`.
+All three languages return identical results for every operation. CI re-runs this on every push. Beyond the vectors, each language tests what the vectors cannot express: the hash map's growth rule (through a read-only `capacity`), and rejected input (null or non-string keys, NaN heap values, LRU capacities that are not positive integers). Random-sequence tests run 200 seeded sequences of 300 operations per structure against the standard library (`heapq`, `dict`, `OrderedDict`; arrays and `Map` in JavaScript) and check after every step: heap order, hash map size, load at or below 3/4 and power-of-two capacity, LRU recency order and capacity. A failure names its seed and step, so it replays exactly. The structures are not thread-safe: callers that share one across threads synchronise it, as with `java.util.HashMap`.
 
 The 10 quality rules and the mutation check are recorded in [docs/quality/2026-11-01.md](docs/quality/2026-11-01.md).
 
@@ -105,21 +106,24 @@ The 10 quality rules and the mutation check are recorded in [docs/quality/2026-1
 
 ```mermaid
 mindmap
-  root((89 tests pass))
+  root((693 tests pass))
     Java 25
       21 vector cases
       capacity check
       growth rule and tombstones
       null keys refused
-    Python 34
+    Python 636
       21 vector cases
       growth rule and tombstones
       capacity and NaN checks
-    JavaScript 29
+      NaN key found by identity
+      600 random-sequence cases
+    JavaScript 32
       21 vector cases
       growth rule and tombstones
       FNV-1a known values
       key, capacity and NaN checks
+      3 random-sequence tests
     Shared vectors
       min heap 1223 ops
       hash map 1917 ops
@@ -134,7 +138,7 @@ mindmap
 - [x] All three implementations must pass the same vectors, so a bug in one language is caught by the spec, not by luck.
 
 **M2** (≈20 h)
-- [ ] Property-based tests generate random operation sequences and check invariants such as red-black balance and heap order.
+- [ ] Property-based tests generate random operation sequences and check invariants such as red-black balance and heap order. (Python and JavaScript done for heap, hash map and LRU; Java and a red-black tree open.)
 - [ ] Benchmarks in each language's standard harness measure operations per second at several sizes.
 
 **M3** (≈25 h)

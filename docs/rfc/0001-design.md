@@ -74,7 +74,10 @@ a vector file and three implementations; the runners do not change.
 ## Milestones
 
 - **M1 (done):** vector format, generator with `--check`, three runners, heap, hash map, LRU cache.
-- **M2:** property-based tests (jqwik, Hypothesis, fast-check); benchmarks; more structures.
+- **M2 (in progress):** random-sequence tests: seeded generators in Python and JavaScript are done
+  (2026-12-06), Java is open. They use the standard library, not Hypothesis or fast-check: no new
+  dependency, and a failing seed replays exactly, at the cost of no automatic shrinking. Then
+  benchmarks and more structures.
 - **M3:** cache-effects write-up and standard-library comparison with real numbers.
 
 ## Risks and open questions
